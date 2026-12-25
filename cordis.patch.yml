@@ -1,0 +1,7 @@
+# Bundle patch layer for dsh-perf: one Host row provides the authenticated
+# `/api/dsh.perf` route, the `perf_manage` tool, Host samplers and V8 CPU
+# attribution. The `dsh.client` declaration in package.json loads the
+# auto-refreshing Performance panel from ./lib/client.js.
+- insert:
+    - id: dsh-perf
+      name: dsh-perf

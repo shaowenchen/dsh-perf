@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Performance",
+    "description": "Analyze the running DeepSeek Harness and its plugins: Host CPU, memory, event-loop lag and GC; V8 CPU-profile shares attributed by package; tool, model and session latency; and browser long-task and heap metrics. A Performance sidebar panel and the perf_manage tool read the same live data.",
+    "detail": "docs/DETAIL.md"
+  }
+}

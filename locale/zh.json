@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "性能",
+    "description": "分析正在运行的 DeepSeek Harness 及其插件：Host CPU、内存、事件循环延迟与 GC；按包归因的 V8 CPU 采样占比；工具、模型与会话耗时；以及浏览器长任务与堆指标。侧边栏“性能”面板和 perf_manage 工具读取同一份实时数据。",
+    "detail": "docs/DETAIL.md"
+  }
+}
