@@ -1,44 +1,93 @@
 # dsh-perf
 
+English | [简体中文](./README.zh-CN.md)
+
 DeepSeek Harness performance analyzer for the running Host and its installed plugins.
 
 ![Performance panel](docs/screenshot.png)
 
-The plugin adds:
+## Features
 
-- a **Performance** sidebar page (global), plus a **Performance** conversation tab and **Performance**
-  right-sidebar panel that focus on the current session's timing, tokens, tools, models, and
-  per-interaction duration/token stacked bar charts;
-- existing live sessions are backfilled from their session events, so completed turns appear
-  without waiting for a new turn;
-- detailed phase collection from durable assistant stream records: TTFT, generation time,
-  reasoning/text/tool-argument spans, tool-busy and idle/overhead time, plus output speed;
-- the per-turn duration timeline draws a vertical time axis with tick labels plus a total
-  duration label above every bar;
-- chart-first views: plugin/tool/model/HTTP rankings use horizontal bar charts and session
-  lists use timing-stack cards instead of data tables;
-- bounded retention and HTTP-path caps keep long-running memory use in check;
-- the in-progress turn appears immediately and updates live (duration ticks continuously,
-  token totals update as each model step reports usage);
-- a `/perf` floating overlay (Esc or backdrop click closes it);
-- a `perf_manage` agent tool for live reports and one-shot CPU captures;
-- an authenticated `/api/dsh.perf` route used by the panel;
-- Host samplers for CPU, memory, event-loop delay, GC and browser reports;
-- runtime detail: event-loop utilization, active resource types, disk/context-switch rates, V8 heap
-  spaces and heap statistics;
-- HTTP request metrics from `webserver/request` (request rate, errors, avg/P50/P95/max, status
-  classes and top paths);
-- a persistent 7-day performance history (5-minute buckets by default) in the `dsh_perf_plugin`
-  storage domain, with 24h/7d trend summaries and bar charts that survive restarts;
-- V8 CPU-profile attribution to DSH core packages, profile bundles, dependencies and individual plugins;
-- `tools/execute`, `llm/stream` and `session/event` instrumentation for tool, model latency
-  (including P95 and cache hit rate), session turn latency and browser CLS/DOM/resource metrics.
+- A global **Performance** sidebar page, a **Performance** conversation tab, a **Performance**
+  right-sidebar panel, and a `/perf` floating overlay (Esc or backdrop click closes it).
+- Session-focused views with model/tool/overhead timing breakdowns, input/output/cache token
+  breakdowns, per-interaction duration and token charts, and per-model/per-tool rankings.
+- Detailed per-session phase metrics collected from durable assistant stream records: TTFT,
+  generation time, reasoning/text/tool-argument spans, tool-busy and idle/overhead time, and
+  output speed.
+- Live session events: the in-progress turn appears immediately, duration updates continuously, and
+  tokens update as each model step reports usage.
+- Existing live sessions are backfilled from their session events, so completed turns appear
+  without waiting for a new turn. Cold session logs are not scanned.
+- Host samplers for CPU, memory, event-loop lag, event-loop utilization, GC, active resource
+  types, disk/context-switch rates, and V8 heap spaces/statistics.
+- HTTP request metrics from `webserver/request`: request rate, errors, avg/P50/P95/max latency,
+  status classes, and top paths.
+- Browser metrics collected while the Performance panel is mounted: long tasks, JS heap, FPS, load
+  timings, CLS, DOM nodes, resources, hardware threads, device memory, and network type.
+- Persistent 7-day performance history in the `dsh_perf_plugin` storage domain (5-minute buckets
+  by default), with 24h/7d summaries and bar charts that survive restarts.
+- V8 CPU-profile attribution to DSH core packages, profile bundles, dependencies, and individual
+  plugins, plus a reviewable hot-function list and recent profile windows.
+- `tools/execute`, `llm/stream`, and `session/event` instrumentation for tool and model latency
+  (including P95, cache hit rate, and model phases), session turns, and provider usage.
+- Bounded retention and HTTP-path caps to keep long-running memory use in check.
+- A `perf_manage` agent tool for live reports and one-shot CPU captures.
+- An authenticated `/api/dsh.perf` route used by the panel.
 
 ## Install
 
-Build nothing: the bundle is plain ESM/JavaScript. Install the local directory from
+The bundle is plain ESM/JavaScript; there is no build step. Install the local directory from
 **Plugins > Add plugin**, or use Plugin Manager's `install_bundle` action with this directory.
-The bundle patch inserts one Host row and the `dsh.client` declaration loads the browser panel.
+The bundle patch inserts one Host row, and the `dsh.client` declaration loads the browser panel.
+
+## Usage
+
+### Performance panel
+
+Open **Performance** in the sidebar for the global Host and plugin view. In a conversation, select
+the **Performance** tab, or open the **Performance** card from the right-sidebar guide to see the
+same data focused on the current session.
+
+Click **Capture CPU** to start a manual V8 sample window. If a sample is already running, the
+button reads **Restart sample**, stays clickable, and restarts a full window.
+
+In a conversation composer, type `/perf` to open the floating performance overlay.
+
+The panel covers these views:
+
+- **Overview**: Host metrics, runtime details, live trends, history charts, and CPU-profile
+  attribution.
+- **Plugins**: CPU usage, share, instance count, and JS sizes as a horizontal bar ranking.
+- **Tools**: call counts, errors, avg/P50/P95/max latency, and total time.
+- **Models**: calls, errors, avg/P95 latency, TTFT, cache hit rate, output speed, model phases,
+  and tokens.
+- **Sessions**: session cards with timing stacks, token totals, turn averages, and errors.
+- **HTTP**: request totals, error rate, latency percentiles, status classes, and top paths.
+- **Browser**: long tasks, heap, FPS, paint/load timings, CLS, DOM size, resources, and device
+  information.
+
+### Agent tool
+
+`perf_manage` supports:
+
+- `report` with optional `section`: `overview` (default), `plugins`, `tools`, `models`,
+  `sessions`, `http`, `history`, `browser`, or `all`; `range` selects `24h` or `7d` for `history`.
+- `profile`: run one fresh CPU sample window and return per-package attribution.
+
+Example arguments:
+
+```json
+{"action":"report","section":"sessions"}
+```
+
+```json
+{"action":"report","section":"history","range":"7d"}
+```
+
+```json
+{"action":"profile"}
+```
 
 ## Configuration
 
@@ -61,28 +110,48 @@ Override fields on the `dsh-perf` row in the profile patch:
     historyBucketMs: 300000
 ```
 
-Defaults are shown above. `profileIntervalMs` is kept at least one second above
-`profileWindowMs`; `profileSamplingIntervalUs` is the V8 sampling interval.
-
-## Agent tool
-
-`perf_manage` supports:
-
-- `report` with optional `section`: `overview` (default), `plugins`, `tools`, `models`,
-  `sessions`, `http`, `history`, `browser`, or `all`; `range` with `24h` or `7d` for `history`;
-- `profile`: run one fresh CPU sample window and return per-package attribution.
+The values above are the defaults. `profileIntervalMs` is kept at least one second above
+`profileWindowMs`; `profileSamplingIntervalUs` is the V8 sampling interval; `historyBucketMs`
+controls how performance history is bucketed.
 
 ## Data and limits
 
-- CPU shares are V8 sampling of CPU time, so waiting on I/O, network or timers is not counted
-  as plugin CPU.
-- The sampler's own `node:inspector` stop/serialization time is reported separately as
-  `overheadMs` and excluded from package shares.
+- CPU shares come from V8 sampling of CPU time, so waiting on I/O, network, or timers is not
+  counted as plugin CPU. The sampler's own `node:inspector` stop/serialization time is reported
+  separately as `overheadMs` and excluded from package shares.
 - Memory is process-wide; per-plugin memory attribution is not available.
-- Tool/model/session figures accumulate from plugin activation; historical session logs are not
-  replayed.
+- Global model/tool/HTTP instrumentation starts when the plugin is activated. Live session
+  metrics are backfilled from events of sessions currently loaded in the Host; cold session logs
+  are not scanned.
 - A CPU capture conflicts with another active Node inspector profiler session and reports that
   error in the panel.
-- Browser metrics are collected only while the Performance panel is mounted.
+- Browser metrics are collected only while a Performance panel is mounted; hidden tabs do not keep
+  reporting.
+- Retention is bounded: 7 days of history, at most 100 retained inactive sessions, 300 HTTP paths,
+  1000 duration samples per tool/model, 20 CPU profile windows, and 8 browser clients.
+- Retention limits are automatic; there is no manual clear-data action.
 
-See [docs/DETAIL.md](docs/DETAIL.md) for the Chinese detail page.
+## Development and testing
+
+No build step is required. Run the test suite with Node's built-in test runner:
+
+```sh
+npm test
+```
+
+You can also syntax-check the JavaScript entry points:
+
+```sh
+node --check index.js
+node --check lib/client.js
+node --check lib/core.js
+```
+
+The package requires Node.js 22 or newer and is developed for DeepSeek Harness 0.3 release
+candidates (`engines.dsh`).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+For a longer Chinese reference, see [docs/DETAIL.md](docs/DETAIL.md).
