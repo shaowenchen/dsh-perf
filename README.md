@@ -147,8 +147,8 @@ node --check lib/client.js
 node --check lib/core.js
 ```
 
-The package requires Node.js 22 or newer and is developed for DeepSeek Harness 0.3 release
-candidates (`engines.dsh`).
+The package requires Node.js 22 or newer and supports DeepSeek Harness 0.3.x and 0.4.x
+(`engines.dsh`: `>=0.3.0-rc.1 <0.5.0`).
 
 ## License
 

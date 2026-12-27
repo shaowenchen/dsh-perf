@@ -139,7 +139,8 @@ node --check lib/client.js
 node --check lib/core.js
 ```
 
-本包要求 Node.js 22 或更高版本，面向 DeepSeek Harness 0.3 预发布版本开发（见 `engines.dsh`）。
+本包要求 Node.js 22 或更高版本，支持 DeepSeek Harness 0.3.x 与 0.4.x（`engines.dsh`：
+`>=0.3.0-rc.1 <0.5.0`）。
 
 ## License
 
