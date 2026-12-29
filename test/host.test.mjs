@@ -365,3 +365,20 @@ test('in-progress turn is exposed live before turn/end', async () => {
     await host.dispose()
   }
 })
+
+test('manual CPU sampling is not exposed through the route or agent tool', async () => {
+  const host = createFakeHost()
+  try {
+    const response = await host.route.fetch(new Request('http://localhost/api/dsh.perf', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ op: 'profile' }),
+    }))
+    assert.equal(response.status, 400)
+    assert.deepEqual(await response.json(), { ok: false, error: 'unknown op: profile' })
+    assert.deepEqual(host.tool.parameters.properties.action.enum, ['report'])
+    await assert.rejects(host.tool.execute({ action: 'profile' }), /unknown action: profile/)
+  } finally {
+    await host.dispose()
+  }
+})

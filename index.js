@@ -296,7 +296,6 @@ function createPerfStore(ctx, config) {
   let profileTimer = null
   let profileStopTimer = null
   let profileStopResolve = null
-  let profileRestartRequested = false
   let profileState = { status: 'idle', error: null, startedAt: null, windowMs: config.profileWindowMs }
   let lastProfile = null
   let activeProfilePromise = null
@@ -1206,10 +1205,6 @@ function createPerfStore(ctx, config) {
 
   function waitForProfileWindow(windowMs) {
     return new Promise((resolve) => {
-      if (profileRestartRequested) {
-        resolve()
-        return
-      }
       profileStopResolve = resolve
       profileStopTimer = setTimeout(() => {
         profileStopTimer = null
@@ -1255,17 +1250,11 @@ function createPerfStore(ctx, config) {
           session = null
           return null
         }
-        const restart = profileRestartRequested
-        profileRestartRequested = false
         const stopped = await postInspector(session, 'Profiler.stop')
         const endedAt = Date.now()
         try { await postInspector(session, 'Profiler.disable') } catch { /* ignore */ }
         session.disconnect()
         session = null
-        if (restart) {
-          profileState = { status: 'idle', error: null, startedAt: null, windowMs: config.profileWindowMs }
-          return await runProfileCapture()
-        }
         const inventory = collectInventory()
         const summary = buildCpuProfileSummary(stopped.profile, {
           installDir,
@@ -1313,29 +1302,6 @@ function createPerfStore(ctx, config) {
     } finally {
       if (activeProfilePromise === capture) activeProfilePromise = null
     }
-  }
-
-  function requestProfile() {
-    if (profileState.status === 'sampling') {
-      if (activeProfilePromise) {
-        profileRestartRequested = true
-        wakeProfileWindow()
-      } else {
-        profileState = { status: 'idle', error: null, startedAt: null, windowMs: config.profileWindowMs }
-        void runProfileCapture()
-      }
-      return { status: 'sampling', startedAt: Date.now(), windowMs: config.profileWindowMs }
-    }
-    void runProfileCapture()
-    return { status: 'sampling', startedAt: Date.now(), windowMs: config.profileWindowMs }
-  }
-
-  async function captureProfileNow() {
-    if (profileState.status === 'sampling') {
-      if (activeProfilePromise) return await activeProfilePromise
-      profileState = { status: 'idle', error: null, startedAt: null, windowMs: config.profileWindowMs }
-    }
-    return await runProfileCapture()
   }
 
   function addBrowserReport(raw) {
@@ -2036,7 +2002,6 @@ function createPerfStore(ctx, config) {
       profileTimer = null
     }
     wakeProfileWindow()
-    profileRestartRequested = false
     try { gcObserver?.disconnect() } catch { /* ignore */ }
     gcObserver = null
     try { delayMonitor?.disable() } catch { /* ignore */ }
@@ -2051,8 +2016,6 @@ function createPerfStore(ctx, config) {
     start,
     dispose,
     snapshot,
-    requestProfile,
-    captureProfileNow,
     addBrowserReport,
     attachStorage,
     historySnapshot,
@@ -2198,14 +2161,13 @@ function createTool(store) {
     description:
       'Inspect live DeepSeek Harness performance and attribute it to installed plugins. '
       + 'Use action "report" for Host CPU/memory/event-loop metrics, CPU profile shares by package, tool and model latency, active sessions, and browser long tasks; '
-      + 'optional section narrows the result to overview, plugins, tools, models, sessions, http, history, browser or all. '
-      + 'Use action "profile" to run one fresh V8 CPU sample window and return its package attribution.',
+      + 'optional section narrows the result to overview, plugins, tools, models, sessions, http, history, browser or all.',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['report', 'profile'],
+          enum: ['report'],
           description: 'Operation to perform.',
         },
         section: {
@@ -2231,22 +2193,6 @@ function createTool(store) {
     async execute(args) {
       const input = args && typeof args === 'object' ? args : {}
       const action = String(input.action ?? '')
-      if (action === 'profile') {
-        const profile = await store.captureProfileNow()
-        if (!profile) {
-          const snap = store.snapshot()
-          return { ok: false, error: snap.profile.error ?? 'CPU profile capture failed', profile: snap.profile }
-        }
-        return {
-          ok: true,
-          sampledAt: profile.sampledAt,
-          durationMs: profile.durationMs,
-          activeMs: profile.activeMs,
-          idleMs: profile.idleMs,
-          byPackage: profile.byPackage.slice(0, 20),
-          hotFunctions: profile.hotFunctions.slice(0, 10),
-        }
-      }
       if (action === 'report') {
         const snap = store.snapshot()
         const section = typeof input.section === 'string' ? input.section : 'overview'
@@ -2262,7 +2208,7 @@ function createTool(store) {
         if (section === 'all') return snap
         return compactOverview(snap)
       }
-      throw new Error(`unknown action: ${action} (expected report or profile)`)
+      throw new Error(`unknown action: ${action} (expected report)`)
     },
   }
 }
@@ -2313,10 +2259,6 @@ export function apply(ctx, rawConfig) {
           if (op === 'browserReport') {
             const accepted = store.addBrowserReport(body.report)
             return jsonResponse(accepted ? { ok: true } : { ok: false, error: 'invalid browser report' }, accepted ? 200 : 400)
-          }
-          if (op === 'profile') {
-            const status = store.requestProfile()
-            return jsonResponse({ ok: true, status })
           }
           return jsonResponse({ ok: false, error: `unknown op: ${op}` }, 400)
         } catch (error) {

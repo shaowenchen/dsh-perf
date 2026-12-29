@@ -32,7 +32,7 @@ DeepSeek Harness performance analyzer for the running Host and its installed plu
 - `tools/execute`, `llm/stream`, and `session/event` instrumentation for tool and model latency
   (including P95, cache hit rate, and model phases), session turns, and provider usage.
 - Bounded retention and HTTP-path caps to keep long-running memory use in check.
-- A `perf_manage` agent tool for live reports and one-shot CPU captures.
+- A `perf_manage` agent tool for live performance reports.
 - An authenticated `/api/dsh.perf` route used by the panel.
 
 ## Install
@@ -49,8 +49,8 @@ Open **Performance** in the sidebar for the global Host and plugin view. In a co
 the **Performance** tab, or open the **Performance** card from the right-sidebar guide to see the
 same data focused on the current session.
 
-Click **Capture CPU** to start a manual V8 sample window. If a sample is already running, the
-button reads **Restart sample**, stays clickable, and restarts a full window.
+CPU samples run automatically (default every 30 seconds with a 5-second window); the panel shows
+the latest automatic samples and provides no manual capture control.
 
 In a conversation composer, type `/perf` to open the floating performance overlay.
 
@@ -73,7 +73,6 @@ The panel covers these views:
 
 - `report` with optional `section`: `overview` (default), `plugins`, `tools`, `models`,
   `sessions`, `http`, `history`, `browser`, or `all`; `range` selects `24h` or `7d` for `history`.
-- `profile`: run one fresh CPU sample window and return per-package attribution.
 
 Example arguments:
 
@@ -83,10 +82,6 @@ Example arguments:
 
 ```json
 {"action":"report","section":"history","range":"7d"}
-```
-
-```json
-{"action":"profile"}
 ```
 
 ## Configuration

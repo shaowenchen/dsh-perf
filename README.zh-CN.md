@@ -31,7 +31,7 @@ DeepSeek Harness 性能分析插件，用于分析正在运行的 Host 及其已
 - 对 `tools/execute`、`llm/stream` 和 `session/event` 埋点，统计工具与模型耗时（包括 P95、
   缓存命中率和模型阶段）、会话轮次以及 provider usage。
 - 通过有限保留和 HTTP 路径上限控制长期运行时的内存占用。
-- 提供 `perf_manage` agent 工具，用于读取实时报告和手动执行一次 CPU 采样。
+- 提供 `perf_manage` agent 工具，用于读取实时性能报告。
 - 提供带认证的 `/api/dsh.perf` 路由，性能面板通过它读取数据。
 
 ## 安装
@@ -47,8 +47,8 @@ DeepSeek Harness 性能分析插件，用于分析正在运行的 Host 及其已
 在侧边栏打开 **Performance** 查看全局 Host 与插件性能。在会话中选择 **Performance** 标签页，
 或在右侧边栏引导页点击 **Performance** 卡片，可以查看聚焦当前会话的同一套数据。
 
-点击 **Capture CPU** 可以手动开始一次 V8 采样窗口。如果已有采样正在进行，按钮会显示
-**Restart sample**，仍然可以点击，点击后会重新开始一个完整采样窗口。
+CPU 采样默认每 30 秒自动进行一次、每次 5 秒；面板只展示最近的自动采样结果，不提供手动
+采样入口。
 
 在会话输入框中输入 `/perf` 可以打开性能悬浮框。
 
@@ -69,7 +69,6 @@ DeepSeek Harness 性能分析插件，用于分析正在运行的 Host 及其已
 
 - `report`：可选 `section` 为 `overview`（默认）、`plugins`、`tools`、`models`、`sessions`、
   `http`、`history`、`browser` 或 `all`；`range` 可为 `history` 选择 `24h` 或 `7d`。
-- `profile`：执行一次新的 CPU 采样窗口，并返回按包归因的结果。
 
 参数示例：
 
@@ -79,10 +78,6 @@ DeepSeek Harness 性能分析插件，用于分析正在运行的 Host 及其已
 
 ```json
 {"action":"report","section":"history","range":"7d"}
-```
-
-```json
-{"action":"profile"}
 ```
 
 ## 配置

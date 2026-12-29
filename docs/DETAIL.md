@@ -28,13 +28,11 @@
 
 ## 使用
 
-在侧边栏打开 **性能**。面板每 2 秒读取一次 Host 数据；CPU 采样默认每 30 秒自动进行一次、每次 5 秒，也可以点 **立即采样** 手动开始一次。
-如果自动采样正在进行，按钮会显示 **重新采样** 且保持可点击；点击后会丢弃当前窗口并立即重新开始一次完整采样。
+在侧边栏打开 **性能**。面板每 2 秒读取一次 Host 数据；CPU 采样每 30 秒自动进行一次、每次 5 秒，不提供手动采样入口。
 
 模型侧可以调用 `perf_manage`：
 
 - `{"action":"report"}` 或 `{"action":"report","section":"plugins"}`（section 可选 `overview`、`plugins`、`tools`、`models`、`sessions`、`http`、`history`、`browser`、`all`）
-- `{"action":"profile"}` 运行一个新的 CPU 采样窗口并返回按包归因结果
 - `{"action":"report","section":"history","range":"7d"}` 返回 7 天（或 `24h`）持久化历史与汇总
 
 在会话输入框中输入 `/perf` 可以打开性能悬浮框。
