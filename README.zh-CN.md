@@ -36,9 +36,22 @@ DeepSeek Harness 性能分析插件，用于分析正在运行的 Host 及其已
 
 ## 安装
 
-插件包是纯 ESM/JavaScript，无需构建。可以在 **插件 > 添加插件** 中选择本地目录安装，也可以
-使用 Plugin Manager 的 `install_bundle` action 指向本目录。bundle 的 patch 会插入一个 Host
-行，`dsh.client` 声明会加载浏览器面板。
+插件包是纯 ESM/JavaScript，无需构建。使用 GitHub 源安装：
+
+```sh
+dsh plugin --profile web add github:shaowenchen/dsh-perf
+```
+
+本地 `link:`/`file:` 安装方式已废弃。本地修改必须先 push 到 GitHub，再从 GitHub 源更新
+profile 才会生效。bundle 的 patch 会插入一个 Host 行，`dsh.client` 声明会加载浏览器面板。
+
+## 升级
+
+将改动 push 到 `shaowenchen/dsh-perf` 后执行：
+
+```sh
+dsh plugin --profile web update dsh-perf
+```
 
 ## 使用
 

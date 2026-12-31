@@ -37,9 +37,23 @@ DeepSeek Harness performance analyzer for the running Host and its installed plu
 
 ## Install
 
-The bundle is plain ESM/JavaScript; there is no build step. Install the local directory from
-**Plugins > Add plugin**, or use Plugin Manager's `install_bundle` action with this directory.
-The bundle patch inserts one Host row, and the `dsh.client` declaration loads the browser panel.
+The bundle is plain ESM/JavaScript; there is no build step. Install it from GitHub:
+
+```sh
+dsh plugin --profile web add github:shaowenchen/dsh-perf
+```
+
+Local `link:`/`file:` installs are deprecated. Push local changes to GitHub and update the profile
+from the GitHub source before they can take effect. The bundle patch inserts one Host row, and the
+`dsh.client` declaration loads the browser panel.
+
+## Upgrade
+
+After pushing a change to `shaowenchen/dsh-perf`:
+
+```sh
+dsh plugin --profile web update dsh-perf
+```
 
 ## Usage
 
